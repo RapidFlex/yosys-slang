@@ -1,13 +1,20 @@
 # for out-of-tree build support
 SOURCE_DIR := $(dir $(firstword $(MAKEFILE_LIST)))
 
+# Find CMake command from system variable, otherwise use a default one
+ifeq ($(origin CMAKE_COMMAND),undefined)
+CMAKE_COMMAND := cmake
+else
+CMAKE_COMMAND := ${CMAKE_COMMAND}
+endif
+
 CMAKE_FLAGS = -DCMAKE_BUILD_TYPE=Release
 
 build: configure
-	+cmake --build build
+	${CMAKE_COMMAND} --build build
 
 install: build
-	+cmake --install build
+	${CMAKE_COMMAND} --install build
 
 clean:
 	rm -rf build/*
@@ -31,6 +38,6 @@ configure:
 		echo ""; \
 		exit 1; \
 	fi
-	cmake -S . -B build -DYOSYS_CONFIG=$(YOSYS_PREFIX)yosys-config $(CMAKE_FLAGS)
+	${CMAKE_COMMAND} -S . -B build -DYOSYS_CONFIG=$(YOSYS_PREFIX)yosys-config $(CMAKE_FLAGS)
 
 .PHONY: build install clean configure
